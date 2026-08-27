@@ -467,3 +467,40 @@ A/B-бенчи НЕ выполнены — до их прохождения фл
 мини-итерация с A/B не требуется; (c) — 15 вхождений, каждое получило обоснование `# perf-audit: kept`
 прямо в коде. Принято по regression 4/4 (оба арма) + sanity SR — без полного A/B, что явно
 зафиксировано здесь по правилу итерации P6.
+
+---
+
+## Итерация 3 — метрики fallback_rate и mis-click rate в run_bench (2026-08-27)
+
+### Что добавлено
+- **`perf/tracer.py`**: `install_extras(tracer)` (вызывается из `instrument()`):
+  1. **Fallback-capture**: logging-handler на логгере `browser_use`, перехватывает все записи
+     с маркером `perf.fallback:` (debug и info), канонизирует причину в стабильный ключ
+     (`input_readback_mismatch`, `input_fast_path_error`, `between_actions_ceiling`,
+     `between_actions_probe_error`, `network_idle_ceiling`, `network_idle_poll_error`,
+     `rect_stable_timeout`, `other`) и пишет спан `perf.fallback` в JSONL-трейс.
+     Логгер поднимается до DEBUG, консольные handlers пиннятся на INFO — вывод в терминал
+     не меняется; уровень переустанавливается перед каждым прогоном (setup_logging сбрасывает).
+     В спан пишется только тип + первые 120 символов сообщения (sensitive-значения из
+     readback-мисматчей в лог-маркерах и так не печатаются целиком).
+  2. **Mis-click detection**: обёртки над `on_ClickElementEvent`/`on_ClickCoordinateEvent`
+     (идемпотентная установка — повторные `instrument()` не наслаивают обёртки):
+     сигнатура страницы `URL + activeElement + len(innerHTML)` до клика, после клика —
+     поллинг той же сигнатуры каждые 50мс до 250мс. Ничего не изменилось за 250мс →
+     mis-click. Ошибка снятия сигнатуры после клика (напр. навигация разрушила JS-контекст)
+     = «изменилось» (навигация — не mis-click). `validation_error`-клики исключены
+     (клика не было). Grace-поллинг использует нетрейсируемый pristine-sleep, чтобы
+     оверхед детектора не попадал в `idle.sleep`-учёт. Инструментация симметрична
+     в обоих армах A/B — сравнение честное.
+- **`perf/run_bench.py`**: `analyze_spans` агрегирует новые спаны →
+  `summary.json` получает поля `fallback` (`n_fallbacks`, `n_actions`, `fallback_rate`,
+  `by_type`) и `misclick` (`n_clicks_checked`, `n_misclicks`, `misclick_rate`);
+  знаменатель fallback_rate — суммарное `n_actions` из спанов `phase.multi_act`.
+  `report.md` — две новые строки с разбивкой по типам. Существующие поля не тронуты.
+
+### Smoke-проверка
+- Unit: синтетические лог-записи всех типов корректно канонизируются; переустановка
+  уровня после сброса логгера работает.
+- E2E `smoke_metrics` (2 задачи, legacy) и `smoke_metrics_fast` (все 5 флагов):
+  SR 1/1 и 1/1, `fallback_rate: 0.00% (0/4 actions)`, `mis-click rate: 0.00% (0/1 clicks)`,
+  спан `click.misclick_check` присутствует в трейсе, старые поля summary.json без изменений.

@@ -13,11 +13,17 @@ Usage:
     tracer.flush()
 """
 
+import asyncio as _asyncio_mod
 import functools
 import json
 import time
 from contextlib import contextmanager
 from pathlib import Path
+
+# Pristine reference captured at import time, BEFORE instrument() monkeypatches
+# asyncio.sleep — used internally by the mis-click grace wait so that bench
+# instrumentation overhead is never counted as agent idle time.
+_PRISTINE_SLEEP = _asyncio_mod.sleep
 
 
 class Tracer:
@@ -54,6 +60,171 @@ class Tracer:
 			for s in self.spans:
 				f.write(json.dumps(s) + '\n')
 		self.spans = []
+
+
+# ---------------------------------------------------------------------------
+# Iteration 3 additions: fallback_rate + mis-click detection.
+# These patches are installed ONCE (idempotent) and route events to whichever
+# tracer was passed to the most recent instrument() call, so repeated
+# instrument() invocations across bench runs do not stack wrapper layers.
+# ---------------------------------------------------------------------------
+_CURRENT_TRACER: list = [None]  # mutable holder; [0] is the active Tracer
+_EXTRAS_INSTALLED: list = [False]
+
+# Canonicalization of `perf.fallback:` log messages into stable type keys.
+_FALLBACK_TYPES = [
+	('fast_input readback mismatch', 'input_readback_mismatch'),
+	('fast_input failed', 'input_fast_path_error'),
+	('between_actions_ceiling', 'between_actions_ceiling'),
+	('between_actions probe error', 'between_actions_probe_error'),
+	('network_idle_ceiling', 'network_idle_ceiling'),
+	('network_idle poll error', 'network_idle_poll_error'),
+	('rect not stable within ceiling', 'rect_stable_timeout'),
+]
+
+
+def _canonical_fallback_type(msg: str) -> str:
+	for needle, key in _FALLBACK_TYPES:
+		if needle in msg:
+			return key
+	return 'other'
+
+
+class _PerfFallbackHandler:
+	"""logging.Handler capturing `perf.fallback:` records into tracer spans.
+
+	Implemented via composition (a real Handler subclass created lazily) to
+	keep this module import-light.
+	"""
+
+	@staticmethod
+	def install():
+		import logging
+
+		class H(logging.Handler):
+			def emit(self, record):
+				try:
+					msg = record.getMessage()
+				except Exception:
+					return
+				if 'perf.fallback:' not in msg:
+					return
+				tr = _CURRENT_TRACER[0]
+				if tr is None:
+					return
+				now = time.monotonic()
+				# store only the canonical type + a truncated, non-sensitive message head
+				tr.emit('perf.fallback', now, 0.0, reason=_canonical_fallback_type(msg), msg=msg.split('perf.fallback:', 1)[1][:120])
+
+		h = H(level=logging.DEBUG)
+		logging.getLogger('browser_use').addHandler(h)
+		_ensure_debug_reaches_handler()
+
+
+def _ensure_debug_reaches_handler():
+	"""Raise the browser_use logger (NOT its console handlers) to DEBUG so
+	debug-level perf.fallback records reach our capture handler. Console
+	handlers with an inherited (0) level are pinned to INFO so terminal output
+	stays unchanged. Must be re-asserted after browser_use's setup_logging()
+	runs (it resets the logger level on import / session start)."""
+	import logging
+
+	bu_logger = logging.getLogger('browser_use')
+	if bu_logger.level == 0 or bu_logger.level > logging.DEBUG:
+		for existing in bu_logger.handlers:
+			# our capture handler was created with an explicit DEBUG level (10),
+			# so only handlers inheriting the logger level (0) get pinned
+			if existing.level == 0:
+				existing.setLevel(logging.INFO)
+		bu_logger.setLevel(logging.DEBUG)
+
+
+_MISCLICK_SNAPSHOT_JS = (
+	"(() => { const ae = document.activeElement;"
+	" return location.href + '||' + (ae ? (ae.tagName + '#' + (ae.id||'') + '.' + (ae.getAttribute && (ae.getAttribute('name')||'') || '')) : '') +"
+	" '||' + (document.documentElement ? document.documentElement.innerHTML.length : 0); })()"
+)
+
+
+async def _page_state_signature(watchdog) -> str | None:
+	"""Cheap URL+focus+DOM-size signature of the current page; None on failure."""
+	try:
+		cdp_session = await watchdog.browser_session.get_or_create_cdp_session()
+		res = await _asyncio_mod.wait_for(
+			cdp_session.cdp_client.send.Runtime.evaluate(
+				params={'expression': _MISCLICK_SNAPSHOT_JS, 'returnByValue': True},
+				session_id=cdp_session.session_id,
+			),
+			timeout=1.0,
+		)
+		return str(res.get('result', {}).get('value'))
+	except Exception:
+		return None
+
+
+def _install_misclick_detection():
+	"""Wrap click handlers ONCE: snapshot page state before/after each click.
+
+	Heuristic: a click after which URL, focused element AND DOM size are all
+	unchanged (checked immediately, then polled every 50ms up to 250ms) is
+	counted as a mis-click. Post-click snapshot failure (e.g. JS context
+	destroyed by navigation) counts as 'changed' — navigation is not a
+	mis-click. Detection uses the pristine (untraced) sleep so bench overhead
+	never pollutes idle.sleep accounting.
+	"""
+	from browser_use.browser.watchdogs import default_action_watchdog as daw
+
+	W = daw.DefaultActionWatchdog
+
+	def make_wrapper(orig):
+		@functools.wraps(orig)
+		async def wrapper(self, event):
+			tr = _CURRENT_TRACER[0]
+			if tr is None:
+				return await orig(self, event)
+			before = await _page_state_signature(self)
+			s = time.monotonic()
+			result = await orig(self, event)
+			# skip detection for clicks rejected by validation (no click happened)
+			if isinstance(result, dict) and 'validation_error' in result:
+				return result
+			changed = None
+			if before is not None:
+				deadline = time.monotonic() + 0.25
+				while True:
+					after = await _page_state_signature(self)
+					if after is None or after != before:
+						changed = True
+						break
+					if time.monotonic() >= deadline:
+						changed = False
+						break
+					await _PRISTINE_SLEEP(0.05)
+			tr.emit(
+				'click.misclick_check',
+				s,
+				(time.monotonic() - s) * 1000,
+				misclick=(changed is False),
+				known=(changed is not None),
+			)
+			return result
+
+		return wrapper
+
+	W.on_ClickElementEvent = make_wrapper(W.on_ClickElementEvent)
+	W.on_ClickCoordinateEvent = make_wrapper(W.on_ClickCoordinateEvent)
+
+
+def install_extras(tracer: Tracer):
+	"""Install (once) the fallback-log capture + mis-click detection, and point
+	them at the given tracer."""
+	_CURRENT_TRACER[0] = tracer
+	if not _EXTRAS_INSTALLED[0]:
+		_EXTRAS_INSTALLED[0] = True
+		_install_misclick_detection()  # imports browser_use (may run setup_logging) — do this BEFORE handler level fixup
+		_PerfFallbackHandler.install()
+	# setup_logging() may have reset the logger level since the last run — re-assert every time
+	_ensure_debug_reaches_handler()
 
 
 def _wrap_async(tracer: Tracer, name: str, fn, attr_fn=None):
@@ -175,5 +346,8 @@ def instrument(tracer: Tracer):
 		return await _orig_sleep(delay, result)
 
 	_asyncio.sleep = traced_sleep
+
+	# ---- Iteration 3: fallback_rate + mis-click detection ----
+	install_extras(tracer)
 
 	return tracer

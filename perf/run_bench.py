@@ -146,6 +146,12 @@ def analyze_spans(label: str) -> dict:
 	phases: dict[str, list[float]] = {}
 	cdp_counts: list[int] = []
 	sleep_total: list[float] = []
+	# Iteration 3 metrics
+	fallback_by_type: dict[str, int] = {}
+	n_fallbacks = 0
+	n_actions = 0  # denominator for fallback_rate: fast-path-guarded action spans
+	n_clicks_checked = 0
+	n_misclicks = 0
 	for f in out_dir.glob('spans_*.jsonl'):
 		cdp_n = 0
 		sleep_ms = 0.0
@@ -156,6 +162,18 @@ def analyze_spans(label: str) -> dict:
 				cdp_n += 1
 			if s['name'] == 'idle.sleep':
 				sleep_ms += s['dur_ms']
+			if s['name'] == 'perf.fallback':
+				n_fallbacks += 1
+				reason = (s.get('attrs') or {}).get('reason', 'other')
+				fallback_by_type[reason] = fallback_by_type.get(reason, 0) + 1
+			if s['name'] == 'phase.multi_act':
+				n_actions += (s.get('attrs') or {}).get('n_actions', 0) or 0
+			if s['name'] == 'click.misclick_check':
+				attrs = s.get('attrs') or {}
+				if attrs.get('known'):
+					n_clicks_checked += 1
+					if attrs.get('misclick'):
+						n_misclicks += 1
 		cdp_counts.append(cdp_n)
 		sleep_total.append(sleep_ms)
 
@@ -176,6 +194,17 @@ def analyze_spans(label: str) -> dict:
 		}
 	agg['_cdp_cmds_per_run'] = round(statistics.mean(cdp_counts), 1) if cdp_counts else 0
 	agg['_sleep_ms_per_run'] = round(statistics.mean(sleep_total), 1) if sleep_total else 0
+	agg['_fallback'] = {
+		'n_fallbacks': n_fallbacks,
+		'n_actions': n_actions,
+		'fallback_rate': round(n_fallbacks / n_actions, 4) if n_actions else 0.0,
+		'by_type': dict(sorted(fallback_by_type.items())),
+	}
+	agg['_misclick'] = {
+		'n_clicks_checked': n_clicks_checked,
+		'n_misclicks': n_misclicks,
+		'misclick_rate': round(n_misclicks / n_clicks_checked, 4) if n_clicks_checked else 0.0,
+	}
 	return agg
 
 
@@ -216,6 +245,8 @@ async def main():
 		't_task_p50': round(statistics.median(times), 2) if times else None,
 		't_task_mean': round(statistics.mean(times), 2) if times else None,
 		'n_steps_mean': round(statistics.mean(steps), 2) if steps else None,
+		'fallback': span_agg.get('_fallback', {}),
+		'misclick': span_agg.get('_misclick', {}),
 		'results': results,
 		'span_aggregate': span_agg,
 	}
@@ -228,6 +259,18 @@ async def main():
 		md.append(f'- T_task p50: {statistics.median(times):.1f}s, mean: {statistics.mean(times):.1f}s')
 		md.append(f'- N_steps mean: {statistics.mean(steps):.1f}')
 	md.append(f'- CDP cmds/run: {span_agg.get("_cdp_cmds_per_run")}, sleep ms/run: {span_agg.get("_sleep_ms_per_run")}')
+	fb = span_agg.get('_fallback', {})
+	mc = span_agg.get('_misclick', {})
+	md.append(
+		f'- fallback_rate: {fb.get("fallback_rate", 0):.2%} '
+		f'({fb.get("n_fallbacks", 0)} fallbacks / {fb.get("n_actions", 0)} actions)'
+	)
+	if fb.get('by_type'):
+		md.append('  - by type: ' + ', '.join(f'{k}={v}' for k, v in fb['by_type'].items()))
+	md.append(
+		f'- mis-click rate: {mc.get("misclick_rate", 0):.2%} '
+		f'({mc.get("n_misclicks", 0)} mis-clicks / {mc.get("n_clicks_checked", 0)} clicks checked)'
+	)
 	md.append('\n## Phase timings\n')
 	md.append('| phase | n | p50 ms | p95 ms | total ms |')
 	md.append('|---|---|---|---|---|')

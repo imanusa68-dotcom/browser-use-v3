@@ -1,0 +1,181 @@
+{
+  "label": "sanity_session3",
+  "profile": "baseline",
+  "n_runs": 6,
+  "success_rate": 1.0,
+  "sr_wilson_ci": [
+    0.61,
+    1.0
+  ],
+  "t_task_p50": 10.65,
+  "t_task_mean": 10.64,
+  "n_steps_mean": 3,
+  "results": [
+    {
+      "task": "search_extract",
+      "run": 0,
+      "success": true,
+      "error": null,
+      "t_task_s": 10.77,
+      "n_steps": 3,
+      "final_text": "20 results found for Tools.",
+      "prompt_tokens": 12632,
+      "completion_tokens": 101,
+      "cost": 0.0,
+      "invocations": 2
+    },
+    {
+      "task": "form_fill",
+      "run": 0,
+      "success": true,
+      "error": null,
+      "t_task_s": 11.93,
+      "n_steps": 3,
+      "final_text": "Confirmation: Alice Smith (alice@example.com) from Germany",
+      "prompt_tokens": 12647,
+      "completion_tokens": 158,
+      "cost": 0.0,
+      "invocations": 2
+    },
+    {
+      "task": "table_paginate",
+      "run": 0,
+      "success": true,
+      "error": null,
+      "t_task_s": 14.12,
+      "n_steps": 4,
+      "final_text": "Product 25 costs $85.",
+      "prompt_tokens": 19549,
+      "completion_tokens": 119,
+      "cost": 0.0,
+      "invocations": 3
+    },
+    {
+      "task": "login_flow",
+      "run": 0,
+      "success": true,
+      "error": null,
+      "t_task_s": 10.54,
+      "n_steps": 3,
+      "final_text": "Account balance is $4521.77.",
+      "prompt_tokens": 12560,
+      "completion_tokens": 117,
+      "cost": 0.0,
+      "invocations": 2
+    },
+    {
+      "task": "modal_dismiss",
+      "run": 0,
+      "success": true,
+      "error": null,
+      "t_task_s": 9.45,
+      "n_steps": 3,
+      "final_text": "The launch code is FALCON-42.",
+      "prompt_tokens": 12494,
+      "completion_tokens": 92,
+      "cost": 0.0,
+      "invocations": 2
+    },
+    {
+      "task": "heavy_dom",
+      "run": 0,
+      "success": true,
+      "error": null,
+      "t_task_s": 7.06,
+      "n_steps": 2,
+      "final_text": "The magic number is 7319.",
+      "prompt_tokens": 6854,
+      "completion_tokens": 52,
+      "cost": 0.0,
+      "invocations": 1
+    }
+  ],
+  "span_aggregate": {
+    "agent.step": {
+      "n": 12,
+      "p50_ms": 3925.7,
+      "p95_ms": 4962.9,
+      "total_ms": 47218.4
+    },
+    "browser.screenshot": {
+      "n": 12,
+      "p50_ms": 141.6,
+      "p95_ms": 398.1,
+      "total_ms": 2269.4
+    },
+    "browser.state_request": {
+      "n": 18,
+      "p50_ms": 147.9,
+      "p95_ms": 506.0,
+      "total_ms": 3786.8
+    },
+    "cdp.cmd": {
+      "n": 785,
+      "p50_ms": 3.1,
+      "p95_ms": 111.8,
+      "total_ms": 13656.2
+    },
+    "dom.cdp_ax_tree": {
+      "n": 18,
+      "p50_ms": 11.6,
+      "p95_ms": 344.6,
+      "total_ms": 1007.8
+    },
+    "dom.cdp_get_all_trees": {
+      "n": 18,
+      "p50_ms": 24.1,
+      "p95_ms": 354.3,
+      "total_ms": 1262.4
+    },
+    "dom.get_dom_tree": {
+      "n": 18,
+      "p50_ms": 26.6,
+      "p95_ms": 482.6,
+      "total_ms": 1563.6
+    },
+    "dom.get_serialized_dom_tree": {
+      "n": 18,
+      "p50_ms": 28.1,
+      "p95_ms": 496.3,
+      "total_ms": 1617.8
+    },
+    "idle.sleep": {
+      "n": 512,
+      "p50_ms": 14.6,
+      "p95_ms": 2005.9,
+      "total_ms": 187368.9
+    },
+    "phase.execute_actions": {
+      "n": 12,
+      "p50_ms": 874.0,
+      "p95_ms": 1601.9,
+      "total_ms": 7805.1
+    },
+    "phase.get_next_action": {
+      "n": 12,
+      "p50_ms": 2960.3,
+      "p95_ms": 3242.4,
+      "total_ms": 35615.3
+    },
+    "phase.llm_call": {
+      "n": 12,
+      "p50_ms": 2960.1,
+      "p95_ms": 3242.1,
+      "total_ms": 35612.5
+    },
+    "phase.multi_act": {
+      "n": 18,
+      "p50_ms": 292.1,
+      "p95_ms": 1601.8,
+      "total_ms": 10480.6
+    },
+    "phase.prepare_context": {
+      "n": 12,
+      "p50_ms": 259.6,
+      "p95_ms": 480.0,
+      "total_ms": 3748.0
+    },
+    "_cdp_cmds_per_run": 130.8,
+    "_sleep_ms_per_run": 31228.1
+  }
+}
