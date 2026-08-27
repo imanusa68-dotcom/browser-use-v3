@@ -1,0 +1,365 @@
+{
+  "label": "final_baseline",
+  "profile": "baseline",
+  "n_runs": 18,
+  "success_rate": 1.0,
+  "sr_wilson_ci": [
+    0.824,
+    1
+  ],
+  "t_task_p50": 10.64,
+  "t_task_mean": 10.62,
+  "n_steps_mean": 3,
+  "fallback": {
+    "n_fallbacks": 0,
+    "n_actions": 72,
+    "fallback_rate": 0.0,
+    "by_type": {}
+  },
+  "misclick": {
+    "n_clicks_checked": 18,
+    "n_misclicks": 0,
+    "misclick_rate": 0.0
+  },
+  "results": [
+    {
+      "task": "search_extract",
+      "run": 0,
+      "success": true,
+      "error": null,
+      "t_task_s": 10.84,
+      "n_steps": 3,
+      "final_text": "20 results found for Tools.",
+      "prompt_tokens": 12632,
+      "completion_tokens": 101,
+      "cost": 0.0,
+      "invocations": 2
+    },
+    {
+      "task": "search_extract",
+      "run": 1,
+      "success": true,
+      "error": null,
+      "t_task_s": 10.17,
+      "n_steps": 3,
+      "final_text": "20 results found for Tools.",
+      "prompt_tokens": 12632,
+      "completion_tokens": 101,
+      "cost": 0.0,
+      "invocations": 2
+    },
+    {
+      "task": "search_extract",
+      "run": 2,
+      "success": true,
+      "error": null,
+      "t_task_s": 10.36,
+      "n_steps": 3,
+      "final_text": "20 results found for Tools.",
+      "prompt_tokens": 12632,
+      "completion_tokens": 101,
+      "cost": 0.0,
+      "invocations": 2
+    },
+    {
+      "task": "form_fill",
+      "run": 0,
+      "success": true,
+      "error": null,
+      "t_task_s": 11.49,
+      "n_steps": 3,
+      "final_text": "Confirmation: Alice Smith (alice@example.com) from Germany",
+      "prompt_tokens": 12647,
+      "completion_tokens": 158,
+      "cost": 0.0,
+      "invocations": 2
+    },
+    {
+      "task": "form_fill",
+      "run": 1,
+      "success": true,
+      "error": null,
+      "t_task_s": 12.0,
+      "n_steps": 3,
+      "final_text": "Confirmation: Alice Smith (alice@example.com) from Germany",
+      "prompt_tokens": 12647,
+      "completion_tokens": 158,
+      "cost": 0.0,
+      "invocations": 2
+    },
+    {
+      "task": "form_fill",
+      "run": 2,
+      "success": true,
+      "error": null,
+      "t_task_s": 11.9,
+      "n_steps": 3,
+      "final_text": "Confirmation: Alice Smith (alice@example.com) from Germany",
+      "prompt_tokens": 12647,
+      "completion_tokens": 158,
+      "cost": 0.0,
+      "invocations": 2
+    },
+    {
+      "task": "table_paginate",
+      "run": 0,
+      "success": true,
+      "error": null,
+      "t_task_s": 14.06,
+      "n_steps": 4,
+      "final_text": "Product 25 costs $85.",
+      "prompt_tokens": 19549,
+      "completion_tokens": 119,
+      "cost": 0.0,
+      "invocations": 3
+    },
+    {
+      "task": "table_paginate",
+      "run": 1,
+      "success": true,
+      "error": null,
+      "t_task_s": 14.14,
+      "n_steps": 4,
+      "final_text": "Product 25 costs $85.",
+      "prompt_tokens": 19549,
+      "completion_tokens": 119,
+      "cost": 0.0,
+      "invocations": 3
+    },
+    {
+      "task": "table_paginate",
+      "run": 2,
+      "success": true,
+      "error": null,
+      "t_task_s": 13.65,
+      "n_steps": 4,
+      "final_text": "Product 25 costs $85.",
+      "prompt_tokens": 19549,
+      "completion_tokens": 119,
+      "cost": 0.0,
+      "invocations": 3
+    },
+    {
+      "task": "login_flow",
+      "run": 0,
+      "success": true,
+      "error": null,
+      "t_task_s": 10.98,
+      "n_steps": 3,
+      "final_text": "Account balance is $4521.77.",
+      "prompt_tokens": 12560,
+      "completion_tokens": 117,
+      "cost": 0.0,
+      "invocations": 2
+    },
+    {
+      "task": "login_flow",
+      "run": 1,
+      "success": true,
+      "error": null,
+      "t_task_s": 10.86,
+      "n_steps": 3,
+      "final_text": "Account balance is $4521.77.",
+      "prompt_tokens": 12560,
+      "completion_tokens": 117,
+      "cost": 0.0,
+      "invocations": 2
+    },
+    {
+      "task": "login_flow",
+      "run": 2,
+      "success": true,
+      "error": null,
+      "t_task_s": 10.44,
+      "n_steps": 3,
+      "final_text": "Account balance is $4521.77.",
+      "prompt_tokens": 12560,
+      "completion_tokens": 117,
+      "cost": 0.0,
+      "invocations": 2
+    },
+    {
+      "task": "modal_dismiss",
+      "run": 0,
+      "success": true,
+      "error": null,
+      "t_task_s": 9.6,
+      "n_steps": 3,
+      "final_text": "The launch code is FALCON-42.",
+      "prompt_tokens": 12503,
+      "completion_tokens": 92,
+      "cost": 0.0,
+      "invocations": 2
+    },
+    {
+      "task": "modal_dismiss",
+      "run": 1,
+      "success": true,
+      "error": null,
+      "t_task_s": 9.56,
+      "n_steps": 3,
+      "final_text": "The launch code is FALCON-42.",
+      "prompt_tokens": 12503,
+      "completion_tokens": 92,
+      "cost": 0.0,
+      "invocations": 2
+    },
+    {
+      "task": "modal_dismiss",
+      "run": 2,
+      "success": true,
+      "error": null,
+      "t_task_s": 10.03,
+      "n_steps": 3,
+      "final_text": "The launch code is FALCON-42.",
+      "prompt_tokens": 12503,
+      "completion_tokens": 92,
+      "cost": 0.0,
+      "invocations": 2
+    },
+    {
+      "task": "heavy_dom",
+      "run": 0,
+      "success": true,
+      "error": null,
+      "t_task_s": 7.09,
+      "n_steps": 2,
+      "final_text": "The magic number is 7319.",
+      "prompt_tokens": 6854,
+      "completion_tokens": 52,
+      "cost": 0.0,
+      "invocations": 1
+    },
+    {
+      "task": "heavy_dom",
+      "run": 1,
+      "success": true,
+      "error": null,
+      "t_task_s": 7.11,
+      "n_steps": 2,
+      "final_text": "The magic number is 7319.",
+      "prompt_tokens": 6854,
+      "completion_tokens": 52,
+      "cost": 0.0,
+      "invocations": 1
+    },
+    {
+      "task": "heavy_dom",
+      "run": 2,
+      "success": true,
+      "error": null,
+      "t_task_s": 6.92,
+      "n_steps": 2,
+      "final_text": "The magic number is 7319.",
+      "prompt_tokens": 6853,
+      "completion_tokens": 52,
+      "cost": 0.0,
+      "invocations": 1
+    }
+  ],
+  "span_aggregate": {
+    "agent.step": {
+      "n": 36,
+      "p50_ms": 3919.7,
+      "p95_ms": 5428.5,
+      "total_ms": 141659.2
+    },
+    "browser.screenshot": {
+      "n": 36,
+      "p50_ms": 155.3,
+      "p95_ms": 436.6,
+      "total_ms": 7039.9
+    },
+    "browser.state_request": {
+      "n": 54,
+      "p50_ms": 167.9,
+      "p95_ms": 592.4,
+      "total_ms": 12821.5
+    },
+    "cdp.cmd": {
+      "n": 2431,
+      "p50_ms": 3.1,
+      "p95_ms": 102.7,
+      "total_ms": 56343.0
+    },
+    "click.misclick_check": {
+      "n": 18,
+      "p50_ms": 860.4,
+      "p95_ms": 962.4,
+      "total_ms": 15273.3
+    },
+    "dom.cdp_ax_tree": {
+      "n": 54,
+      "p50_ms": 18.1,
+      "p95_ms": 414.5,
+      "total_ms": 3979.1
+    },
+    "dom.cdp_get_all_trees": {
+      "n": 54,
+      "p50_ms": 33.2,
+      "p95_ms": 420.5,
+      "total_ms": 5135.5
+    },
+    "dom.get_dom_tree": {
+      "n": 54,
+      "p50_ms": 34.4,
+      "p95_ms": 547.6,
+      "total_ms": 6062.3
+    },
+    "dom.get_serialized_dom_tree": {
+      "n": 54,
+      "p50_ms": 36.5,
+      "p95_ms": 565.5,
+      "total_ms": 6234.5
+    },
+    "idle.sleep": {
+      "n": 1523,
+      "p50_ms": 16.0,
+      "p95_ms": 2052.2,
+      "total_ms": 561639.9
+    },
+    "phase.execute_actions": {
+      "n": 36,
+      "p50_ms": 868.3,
+      "p95_ms": 1915.0,
+      "total_ms": 22978.9
+    },
+    "phase.get_next_action": {
+      "n": 36,
+      "p50_ms": 2959.7,
+      "p95_ms": 3301.6,
+      "total_ms": 106896.6
+    },
+    "phase.llm_call": {
+      "n": 36,
+      "p50_ms": 2959.3,
+      "p95_ms": 3301.3,
+      "total_ms": 106882.2
+    },
+    "phase.multi_act": {
+      "n": 54,
+      "p50_ms": 263.3,
+      "p95_ms": 1679.5,
+      "total_ms": 30725.2
+    },
+    "phase.prepare_context": {
+      "n": 36,
+      "p50_ms": 260.2,
+      "p95_ms": 564.2,
+      "total_ms": 11536.8
+    },
+    "_cdp_cmds_per_run": 135.1,
+    "_sleep_ms_per_run": 31202.2,
+    "_fallback": {
+      "n_fallbacks": 0,
+      "n_actions": 72,
+      "fallback_rate": 0.0,
+      "by_type": {}
+    },
+    "_misclick": {
+      "n_clicks_checked": 18,
+      "n_misclicks": 0,
+      "misclick_rate": 0.0
+    }
+  }
+}
