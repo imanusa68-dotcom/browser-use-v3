@@ -1,0 +1,144 @@
+{
+  "label": "smoke_metrics_fast",
+  "profile": "baseline",
+  "n_runs": 1,
+  "success_rate": 1.0,
+  "sr_wilson_ci": [
+    0.207,
+    1
+  ],
+  "t_task_p50": 10.48,
+  "t_task_mean": 10.48,
+  "n_steps_mean": 3,
+  "fallback": {
+    "n_fallbacks": 0,
+    "n_actions": 4,
+    "fallback_rate": 0.0,
+    "by_type": {}
+  },
+  "misclick": {
+    "n_clicks_checked": 1,
+    "n_misclicks": 0,
+    "misclick_rate": 0.0
+  },
+  "results": [
+    {
+      "task": "search_extract",
+      "run": 0,
+      "success": true,
+      "error": null,
+      "t_task_s": 10.48,
+      "n_steps": 3,
+      "final_text": "20 results found for Tools.",
+      "prompt_tokens": 12632,
+      "completion_tokens": 101,
+      "cost": 0.0,
+      "invocations": 2
+    }
+  ],
+  "span_aggregate": {
+    "agent.step": {
+      "n": 2,
+      "p50_ms": 3237.1,
+      "p95_ms": 4372.4,
+      "total_ms": 7609.5
+    },
+    "browser.screenshot": {
+      "n": 2,
+      "p50_ms": 109.7,
+      "p95_ms": 188.3,
+      "total_ms": 298.0
+    },
+    "browser.state_request": {
+      "n": 3,
+      "p50_ms": 119.7,
+      "p95_ms": 198.8,
+      "total_ms": 347.9
+    },
+    "cdp.cmd": {
+      "n": 133,
+      "p50_ms": 3.4,
+      "p95_ms": 63.4,
+      "total_ms": 2296.5
+    },
+    "click.misclick_check": {
+      "n": 1,
+      "p50_ms": 693.0,
+      "p95_ms": 693.0,
+      "total_ms": 693.0
+    },
+    "dom.cdp_ax_tree": {
+      "n": 3,
+      "p50_ms": 8.3,
+      "p95_ms": 21.9,
+      "total_ms": 36.8
+    },
+    "dom.cdp_get_all_trees": {
+      "n": 3,
+      "p50_ms": 23.2,
+      "p95_ms": 40.9,
+      "total_ms": 76.8
+    },
+    "dom.get_dom_tree": {
+      "n": 3,
+      "p50_ms": 24.6,
+      "p95_ms": 46.2,
+      "total_ms": 84.4
+    },
+    "dom.get_serialized_dom_tree": {
+      "n": 3,
+      "p50_ms": 25.3,
+      "p95_ms": 48.2,
+      "total_ms": 87.6
+    },
+    "idle.sleep": {
+      "n": 74,
+      "p50_ms": 30.1,
+      "p95_ms": 2188.5,
+      "total_ms": 29943.6
+    },
+    "phase.execute_actions": {
+      "n": 2,
+      "p50_ms": 0.7,
+      "p95_ms": 977.5,
+      "total_ms": 978.2
+    },
+    "phase.get_next_action": {
+      "n": 2,
+      "p50_ms": 2859.6,
+      "p95_ms": 2968.0,
+      "total_ms": 5827.7
+    },
+    "phase.llm_call": {
+      "n": 2,
+      "p50_ms": 2859.3,
+      "p95_ms": 2967.7,
+      "total_ms": 5827.1
+    },
+    "phase.multi_act": {
+      "n": 3,
+      "p50_ms": 308.6,
+      "p95_ms": 977.4,
+      "total_ms": 1286.7
+    },
+    "phase.prepare_context": {
+      "n": 2,
+      "p50_ms": 264.1,
+      "p95_ms": 531.1,
+      "total_ms": 795.2
+    },
+    "_cdp_cmds_per_run": 133,
+    "_sleep_ms_per_run": 29943.6,
+    "_fallback": {
+      "n_fallbacks": 0,
+      "n_actions": 4,
+      "fallback_rate": 0.0,
+      "by_type": {}
+    },
+    "_misclick": {
+      "n_clicks_checked": 1,
+      "n_misclicks": 0,
+      "misclick_rate": 0.0
+    }
+  }
+}
